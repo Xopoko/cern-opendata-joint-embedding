@@ -1,0 +1,22 @@
+{
+  "url": "root://eospublic.cern.ch//eos/opendata/atlas/OutreachDatasets/2020-08-19/3lep/Data/data_A.3lep.root",
+  "n_events_full": 3500,
+  "n_events_trim": 3495,
+  "removed": 5,
+  "top_n": 50,
+  "max_run_top": 299055,
+  "max_run_top_frac": 0.18,
+  "baseline_max_run_frac": 0.3141630901287554,
+  "trig_frac_top": {
+    "trigE": 0.68,
+    "trigM": 0.48,
+    "trigP": 0.0
+  },
+  "trig_frac_all": {
+    "trigE": 0.6117310443490701,
+    "trigM": 0.4257510729613734,
+    "trigP": 0.0
+  },
+  "run_counts_path": "artifacts/round21/atlas_data_iforest_run_counts.csv",
+  "top_path": "artifacts/round21/atlas_data_iforest_top50_runs.csv"
+}

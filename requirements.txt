@@ -1,0 +1,9 @@
+torch
+numpy
+scikit-learn
+matplotlib
+tqdm
+umap-learn
+requests
+pandas
+pyarrow

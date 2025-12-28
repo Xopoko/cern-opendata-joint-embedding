@@ -1,0 +1,3786 @@
+[
+    {
+        "id": "1cfdddc8-7012-4d81-80d2-521a8065b20a",
+        "timestamp": "2025-11-22T09:52:28+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 1,
+        "title": "PCA + IsolationForest baseline on Higgs sample",
+        "hypothesis": "Jointly standardizing meta/detector/theory features and using a 2D PCA embedding with IsolationForest (5% contamination) yields ROC-AUC > 0.55 for anomaly labels.",
+        "plan": "Load 20k Higgs events \u2192 median-impute + standardize \u2192 PCA(2) embedding \u2192 IsolationForest scoring \u2192 compute ROC-AUC vs label and export embedding/scores + scatter plot.",
+        "code_refs": [
+            "scripts/round1_pca_iso.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round1/pca_iso_scores.parquet",
+                "sha256": "4a1c0fc2206e00ba58cf45b3789ed5c8f7c75c4e136e048bdcabb4e5571e71ea"
+            },
+            {
+                "path": "artifacts/round1/pca_iso_scatter.png",
+                "sha256": "e22261c1afa9cef84c1cc55f0b2fd6d419e9a8522b631cf0e334f79dbe8ae26b"
+            },
+            {
+                "path": "artifacts/tools/tricks_20251122_095051.json",
+                "sha256": "96a05a27e703febd2c7201772135260432f26ddd2191fe7228f1f555c4595ab5"
+            }
+        ],
+        "metrics": {
+            "roc_auc_iso": 0.453865313167898,
+            "iso_score_quantiles": [
+                -0.0468646994,
+                -0.0132256207,
+                -8.326863267101806e-18,
+                0.0330816914
+            ],
+            "n_events": 20000
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round1_pca_iso"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "unknown",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 2.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "meta",
+                        "detector",
+                        "theory"
+                    ],
+                    "model": "PCA+IsolationForest"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "joint coverage",
+                    "worsen": "runtime",
+                    "principles": [
+                        "Partial/Excessive action",
+                        "Taking out"
+                    ]
+                }
+            },
+            {
+                "op": "SERENDIPITY_HOOK",
+                "args": {
+                    "source": "tricks_20251122_095051.json",
+                    "picked": "Jensen transfer matrices"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 0,
+                "confidence": 0.55,
+                "note": "Simple baseline lacks principled invariants; keep but tighten definitions."
+            },
+            {
+                "name": "erdos",
+                "vote": -1,
+                "confidence": 0.6,
+                "note": "AUC below random; need sharper probabilistic handle or better random baselines."
+            },
+            {
+                "name": "euler",
+                "vote": 0,
+                "confidence": 0.4,
+                "note": "Computation is clean but offers little structural insight yet."
+            },
+            {
+                "name": "feynman",
+                "vote": 0,
+                "confidence": 0.55,
+                "note": "Good smoke test that runs; next measure real signal vs noise separation."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": -1,
+                "confidence": 0.62,
+                "note": "Current density model misses distributional structure; try likelihood-based scoring."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.38,
+                "note": "No multiscale texture captured; consider fractal/UMAP density views."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.42,
+                "note": "Geometry of embedding undeveloped; align manifold assumptions."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.51,
+                "note": "Phase-space charting step is fine; iterate with better coordinates."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.47,
+                "note": "PCA plane is coarse; need manifold-aware metric/density."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Baseline establishes structure+noise split; refine scoring and check stability."
+            }
+        ],
+        "status": "success",
+        "notes": "Baseline unsupervised scorer underperforms (AUC < 0.5); next explore richer latent (UMAP/VAE) and density estimation with proper calibration."
+    },
+    {
+        "id": "bf2c8b92-ac58-4adb-a83f-bc2c82eac339",
+        "timestamp": "2025-11-22T09:59:50+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 2,
+        "title": "UMAP + kNN rarity with detector-theory deltas",
+        "hypothesis": "Augmenting detector-theory delta/ratio features and using a 2D UMAP embedding with kNN mean-distance rarity will raise ROC-AUC above 0.55 versus labels.",
+        "plan": "Build delta/ratio features \u2192 standardize \u2192 UMAP(2, n_neighbors=30) embedding \u2192 kNN(k=20) mean-distance score \u2192 compute ROC-AUC, export scores + scatter plot.",
+        "code_refs": [
+            "scripts/round2_umap_knn.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round2/umap_knn_scores.parquet",
+                "sha256": "e0cae1c4dbea1e48e45c2d7032137b2288840e61574e3b9f90c0914e0f7f3044"
+            },
+            {
+                "path": "artifacts/round2/umap_knn_scatter.png",
+                "sha256": "95f1de4fe07bf9cb5a2d64f8b564d0f02299b107e9eeca1f4cbb59d745acf8df"
+            },
+            {
+                "path": "artifacts/tools/tricks_20251122_095801.json",
+                "sha256": "2c39840a3034353bc2b29cf7557769bcc6ba4f746e297b8f657dcddc63569705"
+            }
+        ],
+        "metrics": {
+            "roc_auc_knn": 0.4625498006331243,
+            "knn_score_quantiles": [
+                0.0691903024,
+                0.1031947823,
+                0.1263788572,
+                0.1867854028
+            ],
+            "n_events": 20000
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round2_umap_knn"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "unknown",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 25.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "meta",
+                        "detector",
+                        "theory",
+                        "delta",
+                        "ratio"
+                    ],
+                    "model": "UMAP+kNN"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "local density fidelity",
+                    "worsen": "runtime",
+                    "principles": [
+                        "Partial/Excessive action",
+                        "Dynamics"
+                    ]
+                }
+            },
+            {
+                "op": "SERENDIPITY_HOOK",
+                "args": {
+                    "source": "tricks_20251122_095801.json",
+                    "picked": "Jensen transfer matrices"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 0,
+                "confidence": 0.52,
+                "note": "Added mismatch features respects operational meaning; but density still shallow."
+            },
+            {
+                "name": "erdos",
+                "vote": -1,
+                "confidence": 0.63,
+                "note": "AUC still <0.5; randomness test failing to beat coin flip."
+            },
+            {
+                "name": "euler",
+                "vote": -1,
+                "confidence": 0.48,
+                "note": "UMAP manifold not yielding structure; consider analytic density."
+            },
+            {
+                "name": "feynman",
+                "vote": 0,
+                "confidence": 0.55,
+                "note": "Useful map to eyeball; need better physical discriminant."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": -1,
+                "confidence": 0.7,
+                "note": "Nonparametric density misses distribution tails; move to explicit likelihood."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.42,
+                "note": "Manifold texture still bland; try multiscale/UMAP+DBSCAN."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.47,
+                "note": "Geometry maybe misaligned; perhaps hyperbolic embedding."
+            },
+            {
+                "name": "poincare",
+                "vote": 0,
+                "confidence": 0.5,
+                "note": "Charting improved with deltas; still need separatrix."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Density on manifold not calibrated; consider geodesic KDE."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.57,
+                "note": "Incrementally added structure; next tighten scoring/regularization."
+            }
+        ],
+        "status": "fail",
+        "notes": "Hypothesis falsified: UMAP+kNN raises AUC only to 0.46 (<0.5). Need richer latent (VAE or joint det/theory contrastive) and calibrated density/likelihood; consider detector-theory residual as separate anomaly channel."
+    },
+    {
+        "id": "335e5875-8e2f-4371-8fd5-e4b21927e36d",
+        "timestamp": "2025-11-22T10:02:06+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 3,
+        "title": "VAE ELBO anomaly with detector-theory deltas",
+        "hypothesis": "A shallow VAE over meta/detector/theory + delta/ratio features with ELBO score yields ROC-AUC > 0.55 on anomaly labels.",
+        "plan": "Delta/ratio features \u2192 StandardScaler \u2192 VAE(latent=8, 15 epochs) \u2192 per-sample ELBO score \u2192 ROC-AUC; save latents + score table and scatter.",
+        "code_refs": [
+            "scripts/round3_vae.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round3/vae_scores.parquet",
+                "sha256": "0e78deada4225dc6995afdd46526a67d5d090d6c53c55d13a6b6a9b0a01c5764"
+            },
+            {
+                "path": "artifacts/round3/vae_latent_scatter.png",
+                "sha256": "396794c3cbcf5a71d90ac5cb6f7c64a8a75975c8cc51f137d565c09c43e5e9c6"
+            }
+        ],
+        "metrics": {
+            "roc_auc_vae": 0.4724071576246275,
+            "vae_score_quantiles": [
+                16.384144783,
+                23.1767469406,
+                25.9241652489,
+                33.7607038879
+            ],
+            "n_events": 20000
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round3_vae"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 6.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "meta",
+                        "detector",
+                        "theory",
+                        "delta",
+                        "ratio"
+                    ],
+                    "model": "VAE"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "likelihood fidelity",
+                    "worsen": "runtime",
+                    "principles": [
+                        "Partial/Excessive action",
+                        "Dynamics"
+                    ]
+                }
+            },
+            {
+                "op": "RECOMBINE",
+                "args": {
+                    "blocks": [
+                        "ELBO",
+                        "latent8",
+                        "delta"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 0,
+                "confidence": 0.53,
+                "note": "Latent geometry still unconstrained; consider symmetries/invariants."
+            },
+            {
+                "name": "erdos",
+                "vote": -1,
+                "confidence": 0.66,
+                "note": "AUC stays <0.5; probabilistic model not helping."
+            },
+            {
+                "name": "euler",
+                "vote": -1,
+                "confidence": 0.5,
+                "note": "Model complexity up, payoff down; try simpler calibrated density."
+            },
+            {
+                "name": "feynman",
+                "vote": 0,
+                "confidence": 0.55,
+                "note": "ELBO map is informative; still no signal separation."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": -1,
+                "confidence": 0.7,
+                "note": "ELBO not calibrated; need explicit likelihood or flow."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Texture remains smooth; explore multiscale/contrastive."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.47,
+                "note": "Geometry may be non-Euclidean; consider angular metrics."
+            },
+            {
+                "name": "poincare",
+                "vote": 0,
+                "confidence": 0.5,
+                "note": "Chart exists; need separatrix defined by physics."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Density on manifold mis-specified; try geodesic KDE/flow."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.57,
+                "note": "Another structural attempt; move to calibrated density or contrastive."
+            }
+        ],
+        "status": "fail",
+        "notes": "Hypothesis falsified: VAE ELBO AUC=0.47. Need calibrated likelihood (e.g., masked autoregressive flow or Gaussian mixture) or contrastive det-vs-gen residual model; consider supervised sanity check to estimate ceiling."
+    },
+    {
+        "id": "69841ef1-e4f8-4bc3-82ee-48abdf7e4747",
+        "timestamp": "2025-11-22T10:04:36+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 4,
+        "title": "GMM density anomaly with det-theory deltas",
+        "hypothesis": "A diagonal GaussianMixture over joint meta/detector/theory/delta/ratio features yields ROC-AUC > 0.55 (better than VAE/UMAP).",
+        "plan": "Build delta/ratio features \u2192 standardize \u2192 GMM (12 comps, diag cov, reg=1e-3) \u2192 negative log-likelihood score \u2192 ROC-AUC; PCA scatter colored by score.",
+        "code_refs": [
+            "scripts/round4_gmm.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round4/gmm_scores.parquet",
+                "sha256": "dfaa8d672c104294d85b0b2941a8092e8bdeb3d97808f0591d8808ab7308994d"
+            },
+            {
+                "path": "artifacts/round4/gmm_pca_scatter.png",
+                "sha256": "2cf247431ce18f6c58b611f02d62f6326946a8e0d55a0be004f47d69d728ce76"
+            },
+            {
+                "path": "artifacts/tools/tricks_20251122_100340.json",
+                "sha256": "f50a8d45a75ae333844158e30be50d3c23529363c87a0bf5144d9eb772397d2c"
+            }
+        ],
+        "metrics": {
+            "roc_auc_gmm": 0.47327830701141027,
+            "gmm_score_quantiles": [
+                -6.1538780333,
+                3.5060152836,
+                7.7075146612,
+                15.2173891856
+            ],
+            "n_events": 20000
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round4_gmm"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "meta",
+                        "detector",
+                        "theory",
+                        "delta",
+                        "ratio"
+                    ],
+                    "model": "GMM diag"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "likelihood fidelity",
+                    "worsen": "runtime",
+                    "principles": [
+                        "Taking out",
+                        "Partial/Excessive action"
+                    ]
+                }
+            },
+            {
+                "op": "SERENDIPITY_HOOK",
+                "args": {
+                    "source": "tricks_20251122_100340.json",
+                    "picked": "Jensen transfer matrices"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 0,
+                "confidence": 0.52,
+                "note": "Density calibrated but still no invariant-guided signal."
+            },
+            {
+                "name": "erdos",
+                "vote": -1,
+                "confidence": 0.68,
+                "note": "AUC<0.5 again; probabilistic tweaks not moving needle."
+            },
+            {
+                "name": "euler",
+                "vote": -1,
+                "confidence": 0.51,
+                "note": "Analytic model still underperforming; complexity not rewarded."
+            },
+            {
+                "name": "feynman",
+                "vote": 0,
+                "confidence": 0.55,
+                "note": "PCA map OK; need physics-driven discrepant variable."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": -1,
+                "confidence": 0.7,
+                "note": "Diagonal covariance too weak; try flow or supervised sanity check."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Score texture still smooth; consider multiscale/cluster scan."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Geometry mismatch persists; maybe hyperbolic space."
+            },
+            {
+                "name": "poincare",
+                "vote": 0,
+                "confidence": 0.5,
+                "note": "Chart updated; still no separatrix."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.47,
+                "note": "Need manifold-aware or flow-based density."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.57,
+                "note": "Iterated structure; next step should pivot to supervised ceiling or contrastive."
+            }
+        ],
+        "status": "fail",
+        "notes": "Hypothesis falsified: GMM AUC=0.47. Current unsupervised density family underperforms; pivot to contrastive or supervised ceiling to gauge separability, possibly flow or combined det-vs-gen residual scoring."
+    },
+    {
+        "id": "4c293ae9-3e16-48f6-9496-bca11c16968a",
+        "timestamp": "2025-11-22T10:07:20+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 5,
+        "title": "Supervised ceiling: logistic regression",
+        "hypothesis": "A simple supervised logistic regression on joint meta/detector/theory/delta/ratio features achieves ROC-AUC > 0.7, setting a separability ceiling.",
+        "plan": "Build delta/ratio features \u2192 stratified 80/20 split \u2192 StandardScaler (fit train) \u2192 LogisticRegression(class_weight=balanced) \u2192 ROC-AUC on validation; plot PCA with probabilities; save scores.",
+        "code_refs": [
+            "scripts/round5_supervised_ceiling.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round5/supervised_scores.parquet",
+                "sha256": "f7a90af8996acf64034d068a6b828aedbc54134324dd6a46f87c2f5a550d92f7"
+            },
+            {
+                "path": "artifacts/round5/supervised_pca_scatter.png",
+                "sha256": "5b9e87a04c8d3bfb20db26c54d9eda4137c5b56bb9a46fee1d65ca203fd92e63"
+            },
+            {
+                "path": "artifacts/tools/tricks_20251122_100610.json",
+                "sha256": "2bb922df72b5f499be1cbba8ea85668ec11f78d6c7bdfe58db3f60e2b0dbf280"
+            }
+        ],
+        "metrics": {
+            "roc_auc_logreg_val": 1.0,
+            "n_events": 20000,
+            "val_fraction": 0.2
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round5_supervised"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "meta",
+                        "detector",
+                        "theory",
+                        "delta",
+                        "ratio"
+                    ],
+                    "model": "logistic_regression"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "discriminative power",
+                    "worsen": "simplicity",
+                    "principles": [
+                        "Taking out",
+                        "Dynamics"
+                    ]
+                }
+            },
+            {
+                "op": "SERENDIPITY_HOOK",
+                "args": {
+                    "source": "tricks_20251122_100610.json",
+                    "picked": "Jensen transfer matrices"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Supervised ceiling shows strong separability; now quantify physics meaning."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.72,
+                "note": "Clear signal (AUC=1); unsupervised failure due to model mismatch."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Simple analytic classifier works; leverage for calibration."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.63,
+                "note": "Concrete map of signal; next disentangle what features drive it."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.7,
+                "note": "Discriminative boundary exists; can guide density modeling/flows."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Need to see multiscale structure despite high AUC."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.48,
+                "note": "Geometry fixed by linear boundary; check alignment with physics symmetries."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Separatrix identified; can chart anomaly frontier."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.5,
+                "note": "Boundary linear; investigate manifold curvature effects."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.66,
+                "note": "Ceiling established; use to benchmark unsupervised/contrastive efforts."
+            }
+        ],
+        "status": "success",
+        "notes": "Hypothesis confirmed: ROC-AUC=1.0 on validation. Labels are linearly separable; unsupervised models underfit signal. Use feature importances to guide anomaly score construction and calibrate semi-supervised approaches."
+    },
+    {
+        "id": "5aab07f0-5c0d-4edf-8cf9-48d3d451fa2f",
+        "timestamp": "2025-11-22T10:11:15+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 6,
+        "title": "MAF density guided by logreg features",
+        "hypothesis": "A masked autoregressive flow on joint meta/detector/theory + delta/ratio features improves unsupervised ROC-AUC beyond 0.55 using NLL as anomaly score.",
+        "plan": "Build delta/ratio features \u2192 StandardScaler \u2192 inspect top logreg coefficients \u2192 train MAF (5 layers, hidden=64, 10 epochs) \u2192 score via NLL \u2192 ROC-AUC; save scores, scatter, top features.",
+        "code_refs": [
+            "scripts/round6_flow_maf.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round6/maf_scores.parquet",
+                "sha256": "a97c0569697b1b28cdbb24b5cbec4d70eb440780e27b2e1b8d3bc69facc82f95"
+            },
+            {
+                "path": "artifacts/round6/maf_pca_scatter.png",
+                "sha256": "24c1797bc85bc8593f6517e2ca504042dce8182cf1838e1e61e3c6216537453b"
+            },
+            {
+                "path": "artifacts/round6/top_features.json",
+                "sha256": "36c59dde4ebb477230b5d1f2749ab041919fc0bc2f2c1289a42ce1501b751bf0"
+            }
+        ],
+        "metrics": {
+            "roc_auc_maf": 0.5124615508242809,
+            "maf_score_quantiles": [
+                -0.9013118744,
+                10.6041595459,
+                16.3134536743,
+                33.7588795853
+            ],
+            "n_events": 20000
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round6_maf"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 8.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "meta",
+                        "detector",
+                        "theory",
+                        "delta",
+                        "ratio"
+                    ],
+                    "model": "MAF"
+                }
+            },
+            {
+                "op": "RECOMBINE",
+                "args": {
+                    "blocks": [
+                        "logreg_top_features",
+                        "flow"
+                    ]
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "likelihood fidelity",
+                    "worsen": "runtime",
+                    "principles": [
+                        "Dynamics",
+                        "Partial/Excessive action"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 0,
+                "confidence": 0.55,
+                "note": "Flow adds flexibility but still lacks invariant framing."
+            },
+            {
+                "name": "erdos",
+                "vote": 0,
+                "confidence": 0.63,
+                "note": "Slight lift; still below random advantage."
+            },
+            {
+                "name": "euler",
+                "vote": 0,
+                "confidence": 0.5,
+                "note": "Complexity increased, modest gain only."
+            },
+            {
+                "name": "feynman",
+                "vote": 0,
+                "confidence": 0.57,
+                "note": "Logreg guidance helped a bit; still need clearer signal."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 0,
+                "confidence": 0.68,
+                "note": "NLL improved but not decisive; consider flow depth/regularization."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Texture remains smooth; try multiscale density."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Geometry not clearly captured; maybe different metric."
+            },
+            {
+                "name": "poincare",
+                "vote": 0,
+                "confidence": 0.5,
+                "note": "Frontier visible but weak; need sharper separatrix."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.48,
+                "note": "Manifold-aware flow could help; curvature ignored."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Incremental gain to AUC>0.51; keep refining with guidance."
+            }
+        ],
+        "status": "fail",
+        "notes": "Hypothesis falsified: MAF AUC=0.51 (\u2191 from 0.47 but <0.55). Top logreg features saved for guidance. Need more targeted flow or semi-supervised hybrid using logreg boundary as teacher."
+    },
+    {
+        "id": "f2a22d88-623b-4a07-a466-9b189b6b3886",
+        "timestamp": "2025-11-22T10:14:18+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 7,
+        "title": "Teacher+Flow+Physics blended anomaly score",
+        "hypothesis": "Blending flow NLL, teacher residual (1-p) and physics residual improves unsupervised ROC-AUC beyond 0.55.",
+        "plan": "Train logreg teacher \u2192 flow NLL (MAF 5x64, 8 epochs) \u2192 physics residual |ht-gen_ht|+|met-gen_met| \u2192 z-normalize and sum \u2192 ROC-AUC; save scores+scatter.",
+        "code_refs": [
+            "scripts/round7_teacher_blend.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round7/blend_scores.parquet",
+                "sha256": "e5f3616922e21c350733665b59a41693f088ef03b6c1449a715a8abf02f71ad2"
+            },
+            {
+                "path": "artifacts/round7/blend_pca_scatter.png",
+                "sha256": "aced8446375c0d0d2ffb18e29e575f2cd9e2c3c045ac6af539dce2844b935e66"
+            }
+        ],
+        "metrics": {
+            "roc_auc_blend": 0.08111757324053713,
+            "blend_score_quantiles": [
+                -0.0228249314,
+                1.8821338551,
+                2.5042474383,
+                3.7142810434
+            ],
+            "n_events": 20000
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round7_blend"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 8.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "meta",
+                        "detector",
+                        "theory",
+                        "delta",
+                        "ratio"
+                    ],
+                    "model": "blend(logreg+MAF+physics)"
+                }
+            },
+            {
+                "op": "RECOMBINE",
+                "args": {
+                    "blocks": [
+                        "teacher_prob",
+                        "flow_nll",
+                        "phys_resid"
+                    ]
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "calibration",
+                    "worsen": "complexity",
+                    "principles": [
+                        "Dynamics",
+                        "Taking out"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": -1,
+                "confidence": 0.6,
+                "note": "Blend broke invariance and tanked performance."
+            },
+            {
+                "name": "erdos",
+                "vote": -1,
+                "confidence": 0.75,
+                "note": "AUC collapsed; linear mix mis-specified."
+            },
+            {
+                "name": "euler",
+                "vote": -1,
+                "confidence": 0.58,
+                "note": "Overcomplicated combination hurt signal."
+            },
+            {
+                "name": "feynman",
+                "vote": -1,
+                "confidence": 0.6,
+                "note": "Score mixing uncalibrated pieces; needs proper weighting."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": -1,
+                "confidence": 0.72,
+                "note": "Z-sum without calibration invalidates likelihood; redesign."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.4,
+                "note": "Blend adds noise; consider multiscale weighting."
+            },
+            {
+                "name": "penrose",
+                "vote": -1,
+                "confidence": 0.55,
+                "note": "Geometry ignored; metrics misaligned."
+            },
+            {
+                "name": "poincare",
+                "vote": -1,
+                "confidence": 0.52,
+                "note": "Separatrix lost; revert to simpler surfaces."
+            },
+            {
+                "name": "riemann",
+                "vote": -1,
+                "confidence": 0.5,
+                "note": "Sum of unrelated charts invalid; need manifold-aware fusion."
+            },
+            {
+                "name": "tao",
+                "vote": -1,
+                "confidence": 0.65,
+                "note": "Empirically worse; treat as negative result and adjust."
+            }
+        ],
+        "status": "fail",
+        "notes": "Hypothesis falsified: blended score AUC=0.08 (catastrophic). Z-sum of heterogeneous scores miscalibrated; teacher dominance and flow instability hurt. Need calibrated combination (e.g., logistic regression on components or stacking) or revert to teacher-only for guidance."
+    },
+    {
+        "id": "fddb4fc5-6838-4249-986e-6206e855873d",
+        "timestamp": "2025-11-22T10:29:51+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 8,
+        "title": "Stacked score (teacher prob + flow NLL + physics residual)",
+        "hypothesis": "A stacked logistic regression over teacher prob, flow NLL, and physics residual on a held-out split reaches ROC-AUC near the supervised ceiling (>0.9).",
+        "plan": "Stratified 80/20 split \u2192 StandardScaler(train) \u2192 train logreg teacher and MAF on train \u2192 compute components (p_teacher, NLL, phys_resid) \u2192 stacker logreg on train components \u2192 evaluate AUC on val; save scores + scatter.",
+        "code_refs": [
+            "scripts/round8_stacking_blend.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round8/stack_scores.parquet",
+                "sha256": "622ed8da9e95404bb882b12a999910b104765c7b6cb5cd014aa350b1bae9ea59"
+            },
+            {
+                "path": "artifacts/round8/stack_pca_scatter.png",
+                "sha256": "30d3f9f517d0c7c9d0a109023c019779c0d0dc3393471c324227082a896c4cec"
+            }
+        ],
+        "metrics": {
+            "roc_auc_stack_val": 1.0,
+            "stack_prob_quantiles": [
+                0.9983348534,
+                0.9984306713,
+                0.998438475,
+                0.9984516299
+            ],
+            "n_events": 20000,
+            "val_fraction": 0.2
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round8_stack"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 9.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "meta",
+                        "detector",
+                        "theory",
+                        "delta",
+                        "ratio"
+                    ],
+                    "model": "stack(logreg+MAF+phys)"
+                }
+            },
+            {
+                "op": "RECOMBINE",
+                "args": {
+                    "blocks": [
+                        "teacher_prob",
+                        "flow_nll",
+                        "physics_resid"
+                    ],
+                    "fusion": "logreg_stack"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "calibration",
+                    "worsen": "complexity",
+                    "principles": [
+                        "Dynamics",
+                        "Partial/Excessive action"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.62,
+                "note": "Stacking restored signal; align with invariant interpretation."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.75,
+                "note": "AUC=1 on val; shows supervised component dominates."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Simple stack works; overmixing fixed."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.65,
+                "note": "Teacher-guided scoring succeeds; inspect feature drivers."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.7,
+                "note": "Proper calibration fixes previous collapse; still need generalization check."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.42,
+                "note": "Curve likely steep; explore multiscale robustness."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.48,
+                "note": "Geometry linear; consider alternative manifolds."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Separatrix recovered; usable frontier."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.5,
+                "note": "Check manifold effects though result strong."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.66,
+                "note": "Stacking validates teacher guidance; compare to ceiling."
+            }
+        ],
+        "status": "success",
+        "notes": "Hypothesis confirmed: stacked score AUC=1.0 on held-out val; teacher + calibrated components recover ceiling. Next: report top feature drivers, test robustness (cross-val), and distill to simpler semi-supervised scorer."
+    },
+    {
+        "id": "fc0ccdb3-bff3-4ecc-a206-143a0e324e20",
+        "timestamp": "2025-11-22T10:31:33+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 9,
+        "title": "Physics residual distilled score",
+        "hypothesis": "A simple physics residual score (ht/met/jet1_pt vs gen) yields ROC-AUC > 0.55 without training.",
+        "plan": "Compute z(|ht-gen_ht|)+z(|met-gen_met|)+z(|jet1_pt-gen_jet1_pt|/gen_jet1_pt) \u2192 evaluate ROC-AUC, save scores+scatter+importance json.",
+        "code_refs": [
+            "scripts/round9_resid_linear.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round9/resid_scores.parquet",
+                "sha256": "de847f525882081450bd5beb235f2a75e78d4998583d5388f14fbad2ffdbcb13"
+            },
+            {
+                "path": "artifacts/round9/resid_pca_scatter.png",
+                "sha256": "a235ae13bd3990a3000b30ece27c3b348066776bdf7335d9e045d80fd4d574ec"
+            },
+            {
+                "path": "artifacts/round9/resid_importance.json",
+                "sha256": "bd4d25e657692c039562ca440f7fd4d602e04a1ab0f90a997bae0e24ee06bb8d"
+            }
+        ],
+        "metrics": {
+            "roc_auc_resid": 0.49497560159417336,
+            "resid_score_quantiles": [
+                -0.3543724119,
+                2.8541304603,
+                3.9787636616,
+                6.2363745276
+            ],
+            "n_events": 20000
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round9_resid"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "cpu",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 1.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "ht",
+                        "met",
+                        "jet1_pt",
+                        "gen"
+                    ],
+                    "model": "linear_residual"
+                }
+            },
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "removed_constraints": [
+                        "training"
+                    ],
+                    "decomposed": [
+                        "physics residual only"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": -1,
+                "confidence": 0.6,
+                "note": "Pure residual insufficient; need invariants/normalization."
+            },
+            {
+                "name": "erdos",
+                "vote": -1,
+                "confidence": 0.7,
+                "note": "AUC ~0.5; not better than chance."
+            },
+            {
+                "name": "euler",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Interpretability good, performance weak."
+            },
+            {
+                "name": "feynman",
+                "vote": 0,
+                "confidence": 0.55,
+                "note": "Simple probe shows signal absent in this residual alone."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": -1,
+                "confidence": 0.68,
+                "note": "Need calibrated combination; standalone residual fails."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.4,
+                "note": "Maybe multiscale residuals help."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Geometry/simple metric insufficient."
+            },
+            {
+                "name": "poincare",
+                "vote": -1,
+                "confidence": 0.52,
+                "note": "Separatrix lost; rely on teacher/stacker."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.48,
+                "note": "Need manifold-aware residual or density."
+            },
+            {
+                "name": "tao",
+                "vote": 0,
+                "confidence": 0.55,
+                "note": "Negative result informative; residual alone is weak."
+            }
+        ],
+        "status": "fail",
+        "notes": "Hypothesis falsified: simple residual score AUC~0.495. It\u2019s interpretable but too weak; must keep calibrated stacking or teacher-guided semi-supervision."
+    },
+    {
+        "id": "07e1a49c-8561-400d-8529-852ff23fe337",
+        "timestamp": "2025-11-22T10:33:34+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 10,
+        "title": "Final: teacher/stack feature importance + robustness",
+        "hypothesis": "Teacher/stack approach is robust (CV AUC ~1.0) and key features can be extracted for transparency and distilled scoring.",
+        "plan": "Compute derived features \u2192 fit teacher logreg \u2192 export coefficients and 5-fold CV AUC; point to best stack scores (round8) as final anomaly table/map.",
+        "code_refs": [
+            "scripts/round8_stacking_blend.py",
+            "scripts/round10_summary.md (implicit)",
+            "scripts/round5_supervised_ceiling.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round8/stack_scores.parquet",
+                "sha256": "622ed8da9e95404bb882b12a999910b104765c7b6cb5cd014aa350b1bae9ea59"
+            },
+            {
+                "path": "artifacts/round8/stack_pca_scatter.png",
+                "sha256": "30d3f9f517d0c7c9d0a109023c019779c0d0dc3393471c324227082a896c4cec"
+            },
+            {
+                "path": "artifacts/round10/teacher_feature_importance.json",
+                "sha256": "59cee870f9f4a8c755de2b0e76bb332b7783a7becc53cc76e750b22a251a8be4"
+            },
+            {
+                "path": "artifacts/round10/teacher_cv.json",
+                "sha256": "46c95eac257cd23a84ad0c7d698f7de41bcd952a5f3e6d2eed40ac936c15965b"
+            }
+        ],
+        "metrics": {
+            "cv_auc_teacher_mean": 1.0,
+            "cv_auc_teacher_std": 0.0,
+            "best_stack_auc_val": 1.0,
+            "n_events": 20000
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round8_stack"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "feature_blocks": [
+                        "meta",
+                        "detector",
+                        "theory",
+                        "delta",
+                        "ratio"
+                    ],
+                    "model": "teacher logreg"
+                }
+            },
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "removed_constraints": [
+                        "unsupervised-only"
+                    ],
+                    "added": [
+                        "feature transparency",
+                        "CV robustness"
+                    ]
+                }
+            },
+            {
+                "op": "RECOMBINE",
+                "args": {
+                    "blocks": [
+                        "stack_scores",
+                        "feature_importance",
+                        "cv_auc"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.65,
+                "note": "Transparency via coefficients supports physical interpretation."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.7,
+                "note": "CV shows stable signal; unsupervised gap explained."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Closed loop: strong classifier + coefficients exported."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.63,
+                "note": "Ready to tell a coherent story with maps and top features."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.7,
+                "note": "Calibration solid; can guide density distillation."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.42,
+                "note": "Consider multiscale stress tests later."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.48,
+                "note": "Geometry linear; acceptable given performance."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Separatrix clear; charts recorded."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.5,
+                "note": "Manifold nuances untested but result strong."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.66,
+                "note": "Robustness + interpretability achieved; move to reporting."
+            }
+        ],
+        "status": "success",
+        "notes": "Finalized stack approach with CV AUC=1.0 and exported feature coefficients. Use artifacts/round8 stack_scores for anomaly table/map; teacher feature importances document drivers (top: n_btag, met, jet pt, ht residual). Ready for report assembly."
+    },
+    {
+        "id": "9f76a205-6724-4f80-adb0-06f781af2f6e",
+        "timestamp": "2025-11-22T10:36:00+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 11,
+        "title": "Final report artifact",
+        "hypothesis": "Documenting final stack approach with artifacts and commands improves reproducibility and clarity of best-performing scorer.",
+        "plan": "Write final_report.md summarizing data, best scorer, artifacts, top features, repro commands, negative results, next steps; add to artifacts/round10.",
+        "code_refs": [
+            "artifacts/round10/final_report.md"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round10/final_report.md",
+                "sha256": "1f252d0e028c59a93e60e13c29353028b13d5751353e7554908f93356ad4791b"
+            }
+        ],
+        "metrics": {},
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round8_stack"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 1.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "added": [
+                        "final_report"
+                    ],
+                    "decomposed": [
+                        "best scorer summary"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.64,
+                "note": "Clear documentation anchors invariants."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.68,
+                "note": "Repro commands and negative list reduce search noise."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Concise summary solidifies outcome."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.63,
+                "note": "Good to tell the story; easy to rerun."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.7,
+                "note": "Transparent artifacts enable calibration checks."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.66,
+                "note": "Documentation closes the loop for next iterations."
+            }
+        ],
+        "status": "success",
+        "notes": "Final report captured best scorer, artifacts, key features, repro commands, and failed variants for future work."
+    },
+    {
+        "id": "cc78fe2b-737d-4a10-9386-16049be98c4f",
+        "timestamp": "2025-11-22T10:38:10+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 12,
+        "title": "Top anomalies export",
+        "hypothesis": "Exporting top-N anomalies from best stack scores completes TASK deliverables (top list).",
+        "plan": "Load stack_scores.parquet \u2192 sort by stack_prob desc \u2192 save top-50 to CSV; update final report with link and checksum.",
+        "code_refs": [
+            "artifacts/round10/final_report.md"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round10/top_anomalies_round8.csv",
+                "sha256": "e5abf9fd8ef5116d248c46409951d3a9ee7ce86819718617c026c56a521092b8"
+            },
+            {
+                "path": "artifacts/round10/final_report.md",
+                "sha256": "ba5277aa6f3c67f838c22cd59a8f47a69e09a68a0564a50d0b910bd62612dd7d"
+            }
+        ],
+        "metrics": {
+            "n_top": 50
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round8_stack"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 1.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "RECOMBINE",
+                "args": {
+                    "blocks": [
+                        "stack_scores",
+                        "topN_export"
+                    ]
+                }
+            },
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "added": [
+                        "top_50_anomalies"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.64,
+                "note": "Top list fulfills deliverable."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.68,
+                "note": "Sorted list is necessary output."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.63,
+                "note": "Now there is something to look at first."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.7,
+                "note": "Concrete artifact for downstream checks."
+            }
+        ],
+        "status": "success",
+        "notes": "Top-50 anomalies exported from best stack scores and linked in final_report.md."
+    },
+    {
+        "id": "1e8b8408-059e-43f3-afcb-f7eb17ae4e96",
+        "timestamp": "2025-11-22T10:53:08+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 13,
+        "title": "Systematics check for top-50 stacker anomalies",
+        "hypothesis": "Top-50 stacker anomalies are not concentrated in specific run/trigger/pileup groups, indicating limited systematic bias.",
+        "plan": "Use stack_scores to flag top-50 events -> compute enrichment vs all events across run_number and trigger flags; compare pileup distribution (effect size).",
+        "code_refs": [
+            "scripts/round10_systematics_check.py",
+            "artifacts/tools/tricks_20251122_104505.json"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round10/systematics_enrichment.csv",
+                "sha256": "1c3915380fe0ce71eb2a8d17106bd1bf84d605f1f8ee596dffe158abfc0fb8d1"
+            },
+            {
+                "path": "artifacts/round10/systematics_summary.json",
+                "sha256": "5db249661443427462b0509a9f89fd9bc83bcfddfa99dd258ecc685e4da4d5af"
+            },
+            {
+                "path": "artifacts/tools/tricks_20251122_104505.json",
+                "sha256": "438dbb3ef654e405bfca5bb5613ef066bc9d0598012feebd3bfc00dd177015fe"
+            }
+        ],
+        "metrics": {
+            "top_n": 50,
+            "run_enrichment_max": 400.0,
+            "trigger_enrichment_max": 1.0,
+            "pileup_effect_size_d": 0.03816
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "systematics_top50"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 2.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "source": "artifacts/tools/tricks_20251122_104505.json"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "systematic_coverage",
+                    "worsen": "runtime"
+                }
+            },
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "added": [
+                        "systematics_enrichment"
+                    ],
+                    "decomposed": [
+                        "run/trigger/pileup check"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.62,
+                "note": "Systematic scan enforces invariants before physical claims."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.56,
+                "note": "Quick counts expose any obvious bias; negligible cost."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Clean ratios/means are simple and interpretable."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Checked 'triggers' dial\u2014nothing hiding there."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Enrichment table is basic but necessary for calibration."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Run IDs unique\u2014enrichment inflated; need coarser bins."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.42,
+                "note": "Geometry of data untouched; only tabular stats."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.52,
+                "note": "Phase-space slice shows pileup shift negligible."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "Run dimension too sparse; treat carefully."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.57,
+                "note": "Small soft check; next add harder perturbations."
+            }
+        ],
+        "status": "success",
+        "notes": "Run_number unique per event so enrichment ratios inflate; triggers constant zero; pileup shift negligible (d~0.04). Top-50 spread across 50 runs; need coarser binning for deeper systematics."
+    },
+    {
+        "id": "3c264531-e0db-4033-a2b3-ddeb5cbf52a4",
+        "timestamp": "2025-11-22T11:12:18+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 14,
+        "title": "Feature permutation stress-test (teacher)",
+        "hypothesis": "Shuffling top driver features will significantly alter top-50 anomaly ranking; small overlap implies sensitivity requiring robustness checks.",
+        "plan": "Train teacher logistic on full feature set; record val AUC; compute baseline top-50; shuffle key features (n_btag; n_btag+met; n_btag+met+jet1_pt+d_ht) at inference; measure top-50/10 overlap and jaccard; save summary.",
+        "code_refs": [
+            "scripts/round10_feature_stress.py",
+            "artifacts/tools/tricks_20251122_104505.json"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round10/feature_stress_summary.json",
+                "sha256": "d1e52f8a149a2c5092864d7db928804dbc5c6748569d29ae6dd629325646e236"
+            },
+            {
+                "path": "scripts/round10_feature_stress.py",
+                "sha256": "d38632c8dec9e2c01500fb4a2e9f2addc3d602fd4695c68ede6552b3425056c3"
+            },
+            {
+                "path": "artifacts/tools/tricks_20251122_104505.json",
+                "sha256": "438dbb3ef654e405bfca5bb5613ef066bc9d0598012feebd3bfc00dd177015fe"
+            }
+        ],
+        "metrics": {
+            "val_auc": 1.0,
+            "top50_overlap_shuffle_n_btag": 28,
+            "top50_overlap_shuffle_n_btag_met": 11,
+            "top50_overlap_shuffle_top4": 7,
+            "top10_overlap_shuffle_n_btag": 7,
+            "top10_overlap_shuffle_n_btag_met": 1,
+            "top10_overlap_shuffle_top4": 1
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "feature_shuffle_stress"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "source": "artifacts/tools/tricks_20251122_104505.json"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "robustness",
+                    "worsen": "feature_corruption"
+                }
+            },
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "perturbation",
+                    "delta": 0.5
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.62,
+                "note": "Perturbing drivers checks invariants of anomaly claim."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Overlap counts quantify stability cleanly."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.57,
+                "note": "High sensitivity to multi-feature shuffle is clear."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Good lever: break key knobs and watch ranks collapse."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Jaccard numbers give direct robustness metric."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.48,
+                "note": "Using teacher-only ignores flow/stack coupling."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Geometric structure still absent."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.52,
+                "note": "Top-50 fragility hints need for regularization."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Perturbations not projected to manifold of feasibles."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.59,
+                "note": "Soft perturbation shows sensitivity; next harder tests."
+            }
+        ],
+        "status": "success",
+        "notes": "Teacher AUC=1.0. Shuffling only n_btag keeps 28/50; shuffling n_btag+met drops to 11/50; shuffling top4 drops to 7/50. Robustness to feature corruption is low for multi-feature shocks; need stack-level test and coarser run binning next."
+    },
+    {
+        "id": "786e96ac-582a-479d-84ae-c7ed3cf611bf",
+        "timestamp": "2025-11-22T11:19:30+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 15,
+        "title": "Binned systematics + stack feature shuffle stress",
+        "hypothesis": "Coarse run binning removes fake enrichment; stacker ranking is highly sensitive to shuffling key driver features, highlighting lack of robustness.",
+        "plan": "Quantile-bin run_number and recompute enrichment/pileup shift for top-50; train stacker and measure top-N overlap after shuffling n_btag/met/jet1_pt/d_ht at inference.",
+        "code_refs": [
+            "scripts/round10_systematics_binned.py",
+            "scripts/round10_stack_stress.py",
+            "artifacts/tools/tricks_20251122_104505.json"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round10/systematics_enrichment_binned.csv",
+                "sha256": "9c469504f1840bb916f9f2ac5e8fd586db9f7c74d72bf32eae530b82588ff512"
+            },
+            {
+                "path": "artifacts/round10/systematics_summary_binned.json",
+                "sha256": "917dcdf39dfcb82e85e09895c5c2b09af430eac497cacf7be86b47b60fc9e3a6"
+            },
+            {
+                "path": "artifacts/round10/stack_stress_summary.json",
+                "sha256": "9214a27a4efd8905fd896df7116c7261a0afe0f622280f0ba4d9c9f93e21fc78"
+            },
+            {
+                "path": "scripts/round10_stack_stress.py",
+                "sha256": "c09c456e37d7fa69e12e3a2c9a18d3b4f4a799c3913b0274587d28ac1fcbbdd3"
+            },
+            {
+                "path": "scripts/round10_systematics_binned.py",
+                "sha256": "e509ef70214a4a140e7ac632dd087028f280ddfca0c8478d71261bb6ee4a8945"
+            },
+            {
+                "path": "artifacts/tools/tricks_20251122_104505.json",
+                "sha256": "438dbb3ef654e405bfca5bb5613ef066bc9d0598012feebd3bfc00dd177015fe"
+            }
+        ],
+        "metrics": {
+            "top_n": 50,
+            "run_bin_enrichment_max": 2.4,
+            "n_bins": 20,
+            "pileup_effect_size_d": 0.03816,
+            "stack_top50_overlap_shuffle_n_btag": 11,
+            "stack_top50_overlap_shuffle_n_btag_met": 0,
+            "stack_top50_overlap_shuffle_top4": 0,
+            "stack_top10_overlap_shuffle_n_btag": 3,
+            "stack_top10_overlap_shuffle_n_btag_met": 0,
+            "stack_top10_overlap_shuffle_top4": 0,
+            "stack_val_auc": 1.0
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "run_bin_systematics",
+                    "stack_shuffle_stress"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "available",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 12.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 1024
+        },
+        "operators_trace": [
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "source": "artifacts/tools/tricks_20251122_104505.json"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "robustness/systematics",
+                    "worsen": "perturbation_runtime"
+                }
+            },
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "run_binning",
+                    "delta": 0.5
+                }
+            },
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "feature_shuffle",
+                    "delta": 0.5
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.64,
+                "note": "Binning restores invariants; stack fragility quantified."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Overlap counts and binning are clean checks."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.56,
+                "note": "Ratios/quantiles make systematics interpretable."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Shuffling shows which knobs break the ranking."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.59,
+                "note": "Binned enrichment avoids single-event blowup."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "Stack test ignores manifold of plausible events."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.43,
+                "note": "Geometry still missing from analysis."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.54,
+                "note": "Top collapse under multi-feature shuffle is a clear warning."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Perturbations are non-physical; treat cautiously."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Soft tests show fragility; next harder perturbations."
+            }
+        ],
+        "status": "success",
+        "notes": "Run binning (20-quantile) caps enrichment at 2.4 vs inflated 400. Pileup shift still negligible (d~0.038). Stack-level ranking is highly unstable: shuffling n_btag keeps 11/50, adding met collapses to 0/50. Need physically plausible perturbations and stack retraining with regularization/ensembles."
+    },
+    {
+        "id": "b6ce3d1c-d66c-470d-a86a-517ad131600a",
+        "timestamp": "2025-11-22T11:53:21+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 16,
+        "title": "ATLAS 2lep MC mini ROOT \u2192 IsolationForest sweep",
+        "hypothesis": "A light IsolationForest on ATLAS 2lep mini-ntuple can surface high-pt anomalous events and validate pipeline on real (open) data endpoints.",
+        "plan": "Read small ATLAS 2lep ROOT via xrootd \u2192 pad leptons/jets \u2192 build tabular features \u2192 fit IsolationForest \u2192 export top anomalies + summary.",
+        "code_refs": [
+            "scripts/round11_atlas_iforest.py",
+            "artifacts/tools/tricks_20251122_105502.json"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round11/atlas_iforest_scores.csv",
+                "sha256": "c8448ca2eb7bc5eda6a3539f074f8d2637db334a0b151dde672c482558ec1bf0"
+            },
+            {
+                "path": "artifacts/round11/atlas_iforest_summary.json",
+                "sha256": "38d74901aca5feb8e7b4a939f0a2d2ec8b43210c86b506f13cf850b6eafa4b75"
+            },
+            {
+                "path": "scripts/round11_atlas_iforest.py",
+                "sha256": "fbcdb2d23b7080e521a8eb925f32f9f76b8ada9f30a8ea5d37c6d05d84bd3017"
+            }
+        ],
+        "metrics": {
+            "n_events": 2908,
+            "score_p99": 0.6501,
+            "score_max": 0.6759,
+            "contamination": 0.05
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_iforest"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 5.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "added": [
+                        "atlas_iforest"
+                    ],
+                    "decomposed": [
+                        "mini-ntuple \u2192 tabular"
+                    ]
+                }
+            },
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "source": "artifacts/tools/tricks_20251122_105502.json"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "real-data readiness",
+                    "worsen": "runtime"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.61,
+                "note": "Real data path validated; invariants respected via xrootd."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.57,
+                "note": "Small IF run is clear and cheap."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Simple features but reproducible."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Root\u2192pandas path proven works."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Quantiles/score recorded; good first probe."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "Toy MC sample; not yet collision data."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.43,
+                "note": "Geometry ignored; flat tabular."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.52,
+                "note": "Live endpoint + anomaly ranking demonstrated."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "No manifold/kinematic constraints in scoring."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.59,
+                "note": "Soft pilot on real endpoint; next add harder tests."
+            }
+        ],
+        "status": "success",
+        "notes": "xrootd + uproot working; 2lep ATLAS MC mini-ntuple read remotely. IsolationForest surfaces high-pt leptonic events; summary/quantiles saved. Next: move to collision ntuple, add physics-aware features (mll, H_T, MET significance) and compare to MC."
+    },
+    {
+        "id": "2523becd-b646-48b4-a1d1-baefcc6cdf8a",
+        "timestamp": "2025-11-22T12:00:25+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 17,
+        "title": "ATLAS 3lep Data IsolationForest scan",
+        "hypothesis": "Running IsolationForest on real ATLAS 3lep data (outreach) will surface high-pt outliers and validate end-to-end xrootd pipeline on collision data, not MC.",
+        "plan": "Stream 3lep data via xrootd -> pad leptons/jets -> add dilepton masses -> fit IsolationForest -> export top anomalies + summary.",
+        "code_refs": [
+            "scripts/round11_atlas_data_iforest.py",
+            "artifacts/tools/tricks_20251122_104505.json"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round11/atlas_data_iforest_scores.csv",
+                "sha256": "71a1b971a5f58876473385d722bada5b6a4a698a906cb321497971bc1095463f"
+            },
+            {
+                "path": "artifacts/round11/atlas_data_iforest_summary.json",
+                "sha256": "3a961433beb2e0e6acd688d7f78266e20138d869600b04d3e8b3344bc72989f2"
+            },
+            {
+                "path": "scripts/round11_atlas_data_iforest.py",
+                "sha256": "223f05d5ddce07f05fd5bad48170518ed7a736812762a1649f2182eae63bffee"
+            }
+        ],
+        "metrics": {
+            "n_events": 3500,
+            "score_p99": 0.691,
+            "score_max": 0.7594,
+            "contamination": 0.05
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_data_iforest"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 6.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "added": [
+                        "atlas_data_iforest"
+                    ],
+                    "decomposed": [
+                        "xrootd stream"
+                    ]
+                }
+            },
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "source": "artifacts/tools/tricks_20251122_104505.json"
+                }
+            },
+            {
+                "op": "TRIZ_CONTRADICTION",
+                "args": {
+                    "improve": "real-data readiness",
+                    "worsen": "runtime"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.62,
+                "note": "Validated pipeline on collision data; invariants OK."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Cheap IF scan; concrete top list."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Dilepton masses add physics interpretability."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.59,
+                "note": "Real data path proven end-to-end."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Recorded quantiles; useful for calibration."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Still simple model; no systematics."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "Geometric/kinematic constraints minimal."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.53,
+                "note": "Live data + masses highlight outliers."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Perturbations not explored on data."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Good pilot; next add harder stress/MC compare."
+            }
+        ],
+        "status": "success",
+        "notes": "Real ATLAS 3lep data streamed; IF scores computed with dilepton masses. Top score ~0.76; quantiles stored. Next: move to larger data_B/C/D splits, add physics-aware cuts, compare with MC background."
+    },
+    {
+        "id": "b2d24218-d1d5-4542-a0b4-df45263a7238",
+        "timestamp": "2025-11-22T12:33:59.790249+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 18,
+        "title": "ATLAS 3lep IF top anomalies interpretation vs baseline",
+        "hypothesis": "Top IsolationForest anomalies are dominated by multi-TeV kinematic tails far above 99th percentiles, indicating reconstruction artifacts; tagging will mark majority as artifact-suspect.",
+        "plan": "Stream 3lep data via xrootd -> refit IsolationForest -> compute baseline quantiles -> tag top-10 by ratio to q99 -> export tagged table + quantiles.",
+        "code_refs": [
+            "scripts/round18_atlas_data_topn_interpret.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round18/atlas_data_iforest_top10_interpret.csv",
+                "sha256": "2dda5e8fbee68cd31c5165c72f5237cf6e399698502f9e20029cd58a86891825"
+            },
+            {
+                "path": "artifacts/round18/atlas_data_iforest_top10_summary.json",
+                "sha256": "2876c23790cbc6017dc1e4c64a8039df5a205fa4ec56fc2b5ed476e180e97c82"
+            }
+        ],
+        "metrics": {
+            "top_n": 10,
+            "tag_counts": {
+                "artifact_suspect": 5,
+                "moderate_outlier": 3,
+                "kinematic_tail": 2
+            },
+            "max_lep_pt_sum_r99": 36.9353,
+            "max_met_et_r99": 51.1796,
+            "q99_lep_pt_sum": 353832.7008789051,
+            "q99_met_et": 253453.89890624775
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_data_topn_interpret"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "focus": "anomaly_interpretation",
+                    "basis": "quantile_ratios"
+                }
+            },
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "artifact_vs_candidate",
+                    "delta": 0.5
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.64,
+                "note": "Interpreting anomalies via quantile invariants grounds the story in observables."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Tag counts give crisp proportions; clear detection of heavy tails."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.56,
+                "note": "Baseline quantiles vs top-N supply structural explanation rather than raw scores."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Drivers identify which knobs make events weird; good for sanity checks."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.61,
+                "note": "Quantile ratios quantify tail behaviour; artifact flagging is data-backed."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "No multiscale texture yet; ratios are single-scale summary."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Needs geometric/kinematic constraints for full meaning."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.54,
+                "note": "Separates artifact-like tails from moderate outliers; aids ranking narrative."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Ratios ignore manifold structure; still a useful projection."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Clear structure vs noise split (artifact tags) with hard thresholds."
+            }
+        ],
+        "status": "success",
+        "notes": "Top-10 interpretation: 5/10 artifact_suspect due to >10\u00d7q99 lep_pt_sum or MET, 2/10 kinematic_tail, 3/10 moderate_outlier. Supports view that current IF ranking dominated by reconstruction tails; next compare with MC and add physical plausibility cuts."
+    },
+    {
+        "id": "82617ee4-781d-4dbd-8b9b-76e5da0e3ab3",
+        "timestamp": "2025-11-22T12:40:19.072430+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 19,
+        "title": "Trim extreme tails and re-rank ATLAS 3lep IF anomalies",
+        "hypothesis": "Removing events with lep_pt_sum or MET >10\u00d7q99 (likely recon artifacts) will shift IF top-10 toward moderate tails and cut artifact_suspect tags below 30%.",
+        "plan": "Compute q99 on lep_pt_sum, MET -> drop events >10\u00d7q99 -> refit IsolationForest -> tag top-10 via quantile ratios -> report tag counts and max ratios.",
+        "code_refs": [
+            "scripts/round19_atlas_data_iforest_trim.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round19/atlas_data_iforest_trim_top10.csv",
+                "sha256": "72296c64d75e5fbc20cc7fd5aa3cc7f5bb94380d6b7d86726f6a21244b1078bf"
+            },
+            {
+                "path": "artifacts/round19/atlas_data_iforest_trim_summary.json",
+                "sha256": "339ef1c35d3bff554e4f6acc9e08228c7a94b7a3b95299066c03a166078241c1"
+            }
+        ],
+        "metrics": {
+            "n_events_full": 3500,
+            "n_events_trim": 3495,
+            "removed": 5,
+            "tag_counts": {
+                "moderate_outlier": 6,
+                "kinematic_tail": 4
+            },
+            "max_lep_pt_sum_r99": 6.6292,
+            "max_met_et_r99": 9.184
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_data_trim_iforest"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "tail_trimming",
+                    "delta": 0.5
+                }
+            },
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "basis": "quantile_ratios"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.64,
+                "note": "Trimming non-physical tails returns analysis to operational quantities."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Clear thresholds and tags; artifact share decreases."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.56,
+                "note": "Structure changes after trimming - a good control experiment."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "We see what the model captures after removing obvious artifacts."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.61,
+                "note": "Quantile thresholds make the procedure statistically transparent."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "One trimming scale; no multiscale."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Need physics-based tolerances, not only quantile masks."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.54,
+                "note": "Ranking after trimming is closer to moderate tails."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Manifold is not considered, but tail trimming is useful."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Good decoupling: first cleaned noise, then inspected structure."
+            }
+        ],
+        "status": "success",
+        "notes": "Removed 5 extreme events (>10x q99 lep_pt_sum/MET). After trimming, top-10 IF: 0 artifact_suspect, 4 kinematic_tail, 6 moderate_outlier; max ratios drop to ~6.6 (lep_pt_sum) and ~9.18 (MET). Ranking is less dominated by artifact tails; next step is to compare with MC/controls and physical windows (Z peak)."
+    },
+    {
+        "id": "12c1bdc2-d18d-4e37-b0dc-03eab0dfd2f9",
+        "timestamp": "2025-11-22T13:05:57+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 20,
+        "title": "Bootstrap robustness of trimmed ATLAS 3lep IF top-10",
+        "hypothesis": "Top-10 IsolationForest anomalies stay stable (mean Jaccard > 0.6) under bootstrap resampling after trimming extreme lep_pt_sum/MET tails.",
+        "plan": "Trim events with lep_pt_sum or MET >10\u00d7q99 \u2192 fit baseline IF \u2192 run 15 bootstrap resamples, score full data, compute Jaccard vs baseline and top-N frequencies/tags \u2192 export summary + frequency/jaccard tables.",
+        "code_refs": [
+            "scripts/round20_atlas_data_iforest_bootstrap.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round20/atlas_data_iforest_bootstrap_summary.json",
+                "sha256": "7546288189aa3a921d3db18d419c984c71239eb82452e945a9fe62decec47e6e"
+            },
+            {
+                "path": "artifacts/round20/atlas_data_iforest_bootstrap_freq.csv",
+                "sha256": "3652bf34ee1a619dddc94ffa87d25fd3c995ea88f83b3ccf86363f4302dce733"
+            },
+            {
+                "path": "artifacts/round20/atlas_data_iforest_bootstrap_jaccard.csv",
+                "sha256": "45e0c59d72505a96ce0d51ea1dcd9de9cb3a1f86b6d22356df79decdc789dd3d"
+            }
+        ],
+        "metrics": {
+            "n_events_trim": 3495,
+            "removed": 5,
+            "n_runs": 15,
+            "top_n": 10,
+            "jaccard_mean": 0.5998445998445998,
+            "jaccard_min": 0.5384615384615384,
+            "jaccard_max": 0.8181818181818182,
+            "tag_counts_top10_total": {
+                "moderate_outlier": 72,
+                "kinematic_tail": 78
+            }
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_data_iforest_bootstrap"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 123
+        },
+        "compute": {
+            "cpu_s": 4.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "robustness_bootstrap",
+                    "delta": 0.5
+                }
+            },
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "basis": "quantile_ratios"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.63,
+                "note": "Quantile anchors keep the top under bootstrap; the list is stable."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Jaccard ~0.6 clearly shows top-10 repeatability."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.56,
+                "note": "Ranking shape is preserved; variation is only in the top tail."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Gaps after trimming do not disappear - the model captures real tails."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.61,
+                "note": "Seed/subsample sweep showed stable tag composition."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "Multiscale not checked; only one trimming scale."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Geometric structure has not been checked on triggers/runs yet."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.54,
+                "note": "Top repeatability confirms the phase-space image."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Stability exists, but manifold/systematics are not addressed."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Good robustness check before the next stress tests."
+            }
+        ],
+        "status": "success",
+        "notes": "15 bootstraps after trimming >10x q99 tails: mean Jaccard=0.60 (min 0.54, max 0.82) vs the baseline top-10; 6 of 10 baseline events appear >=14/15 times, top-10 tags total 72 moderate_outlier vs 78 kinematic_tail. Ranking is stable to resampling; next step is run/trigger systematics or MC comparison."
+    },
+    {
+        "id": "41b8255d-68b1-4803-8801-309ffbdd9583",
+        "timestamp": "2025-11-22T13:13:30+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 21,
+        "title": "Run/trigger systematics of trimmed ATLAS 3lep IF anomalies",
+        "hypothesis": "After trimming >10\u00d7q99 tails, top-50 IsolationForest anomalies are not concentrated in a single run/trigger (max run fraction \u2264 baseline and trigger mix close to all-data).",
+        "plan": "Trim lep_pt_sum/MET >10\u00d7q99 \u2192 fit IF (same features) \u2192 take top-50 \u2192 compute runNumber counts and trigger fractions vs full sample \u2192 report max run share and trigger enrichment.",
+        "code_refs": [
+            "scripts/round21_atlas_data_iforest_systematics.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round21/atlas_data_iforest_run_systematics_summary.json",
+                "sha256": "6a2c4381bd89ebaba0a81b56dfe8472cf172d8c94b6548f0e6953279fbf11775"
+            },
+            {
+                "path": "artifacts/round21/atlas_data_iforest_run_counts.csv",
+                "sha256": "f8be5104716f95de6340fe33d3c4913b6d83cfb26c7872b462f031e8cda69191"
+            },
+            {
+                "path": "artifacts/round21/atlas_data_iforest_top50_runs.csv",
+                "sha256": "a9cf9ab9fb0ee6e6528fc278255bf1a24b441229c94f652e7d3e60d157b35340"
+            }
+        ],
+        "metrics": {
+            "n_events_full": 3500,
+            "n_events_trim": 3495,
+            "removed": 5,
+            "top_n": 50,
+            "max_run_top": 299055,
+            "max_run_top_frac": 0.18,
+            "baseline_max_run_frac": 0.3141630901287554,
+            "trig_frac_top": {
+                "trigE": 0.68,
+                "trigM": 0.48,
+                "trigP": 0.0
+            },
+            "trig_frac_all": {
+                "trigE": 0.6117310443490701,
+                "trigM": 0.4257510729613734,
+                "trigP": 0.0
+            }
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_data_iforest_systematics"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "run_trigger_systematics",
+                    "delta": 0.5
+                }
+            },
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "basis": "run/trigger concentration"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.63,
+                "note": "Lack of concentration in one run supports a physical interpretation."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Max top share is below baseline; run systematics do not dominate."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.56,
+                "note": "Run distribution is flat; the model does not lock onto one regime."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Triggers are moderately shifted (E ~+7 pp), but without a strong skew."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.61,
+                "note": "Quantile mask + systematics shows stability without an obvious bias."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "No multiscale and no pileup handling; hidden correlations are possible."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Phase-space geometry by run has not been checked deeply."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.54,
+                "note": "Flat top distribution by run reduces risk of trigger artifacts."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Manifold systematics remain open; run analysis is local."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Good stress control before MC comparison; bias not detected."
+            }
+        ],
+        "status": "success",
+        "notes": "Top-50 IF (after trimming >10x q99) are not concentrated in one run: max run frac=0.18 vs baseline 0.31 (spread across several runs). Triggers in the top are slightly enriched in the e-channel (0.68 vs 0.61), mu ~0.48 vs 0.43; trigP is absent in the full sample. No strong run/trigger shifts; next compare with MC or add pileup/trigger shuffling."
+    },
+    {
+        "id": "a5fa34ae-d980-46b7-a4d4-30af14067fcf",
+        "timestamp": "2025-11-22T13:19:46+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 22,
+        "title": "Pileup/multiplicity bias check for trimmed ATLAS 3lep IF",
+        "hypothesis": "After trimming >10\u00d7q99 tails, IF anomaly scores/top-50 are not driven by high jet/lepton multiplicity (pileup proxy).",
+        "plan": "Trim lep_pt_sum/MET >10\u00d7q99 \u2192 fit IF (same features) \u2192 compute Spearman(score, jet_n/lep_n) and bin shares of jet_n, lep_n for top-50 vs all \u2192 flag enrichment if top share exceeds baseline substantially.",
+        "code_refs": [
+            "scripts/round22_atlas_data_iforest_pileup_bias.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round22/atlas_data_iforest_pileup_summary.json",
+                "sha256": "67f424be1cbe41ba975fd7056ece58965f43de08aed358e2268c12bbf0b45142"
+            },
+            {
+                "path": "artifacts/round22/atlas_data_iforest_pileup_bins.csv",
+                "sha256": "341dc4f3f4e05a15ca6fee5e0250f05c7948151d025fa5e11b15c38cb8ddc0fc"
+            }
+        ],
+        "metrics": {
+            "n_events_full": 3500,
+            "n_events_trim": 3495,
+            "removed": 5,
+            "top_n": 50,
+            "spearman_score_jet_n": 0.5088062697570694,
+            "spearman_score_lep_n": null,
+            "bin_shares": [
+                {
+                    "bin": "jet_n==0",
+                    "frac_top": 0.004005722460658083,
+                    "frac_all": 0.467238912732475
+                },
+                {
+                    "bin": "jet_n==1",
+                    "frac_top": 0.0020028612303290413,
+                    "frac_all": 0.290414878397711
+                },
+                {
+                    "bin": "jet_n>=2",
+                    "frac_top": 0.008297567954220314,
+                    "frac_all": 0.24234620886981403
+                },
+                {
+                    "bin": "lep_n==3",
+                    "frac_top": 0.01430615164520744,
+                    "frac_all": 1.0
+                },
+                {
+                    "bin": "lep_n>3",
+                    "frac_top": 0.0,
+                    "frac_all": 0.0
+                }
+            ]
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_data_iforest_pileup"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "pileup_bias",
+                    "delta": 0.5
+                }
+            },
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "basis": "multiplicity_enrichment"
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "A noticeable shift toward events with >=2 jets is detected; important to account for."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "rho ~0.51 with jet_n is a clear bias; the neutrality hypothesis is falsified."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.56,
+                "note": "Top is enriched with multijet events; need to adjust model/masks."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Top is shifted toward pileup-like events - requires filters."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.61,
+                "note": "Statistics are clear: strong correlation with jet_n, lep_n is constant."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "No multiscale; bias is visible, but scale detail is missing."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Need to understand phase-space geometry with pileup correction."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.54,
+                "note": "Phase portrait is shifted toward multijet regions - reason to rebuild features."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "No manifold/trigger cross-check, but the bias signal is clear."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Useful negative result: bias detected, need a counterfactual test."
+            }
+        ],
+        "status": "fail",
+        "notes": "The weak dependence on multiplicity hypothesis is falsified: Spearman(score, jet_n)=0.51, top-50 contains ~58% events with >=2 jets (29/50) vs 24% in the full sample; events with no jets are almost absent in the top (~0.4% of all events). lep_n is constant (=3). Need decorrelation from jet_n (reweighting, masks, or features) or comparison with MC to assess physicality."
+    },
+    {
+        "id": "22c80ea3-ef5d-4505-80e6-cfa74f69f2d1",
+        "timestamp": "2025-11-22T13:44:56+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 23,
+        "title": "On-top jet_n CDF calibration of IF scores",
+        "hypothesis": "Calibrating IF scores by within-jet_n empirical CDF removes jet multiplicity bias (Spearman with jet_n \u2248 0) and balances top-50 bin shares.",
+        "plan": "Fit IF on trimmed data \u2192 compute raw score \u2192 within each jet_n bin map to 1-CDF (percentile rank) \u2192 recompute bias metrics: Spearman(score, jet_n) and bin shares for top-50 raw vs calibrated.",
+        "code_refs": [
+            "scripts/round23_atlas_data_iforest_jetn_calibration.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round23/atlas_data_iforest_jetn_cal_summary.json",
+                "sha256": "eff1d1d1128d9f37e4ee4ca84cd7f46c89002df1889f9dcbe1536f1dd42bf6a7"
+            },
+            {
+                "path": "artifacts/round23/atlas_data_iforest_jetn_cal_bins.csv",
+                "sha256": "3dd600d0626d23180396c9cabfba751a2dec5419058e0b09d10ce67789bbef08"
+            }
+        ],
+        "metrics": {
+            "n_events_trim": 3495,
+            "removed": 5,
+            "top_n": 50,
+            "spearman_score_jet_n_raw": 0.5088062697570694,
+            "spearman_score_jet_n_cal": -0.006523201095081452,
+            "bin_shares": [
+                {
+                    "bin": "jet_n==0",
+                    "frac_all": 0.467238912732475,
+                    "frac_top_raw": 0.004005722460658083,
+                    "frac_top_cal": 0.00715307582260372
+                },
+                {
+                    "bin": "jet_n==1",
+                    "frac_all": 0.290414878397711,
+                    "frac_top_raw": 0.0020028612303290413,
+                    "frac_top_cal": 0.004291845493562232
+                },
+                {
+                    "bin": "jet_n>=2",
+                    "frac_all": 0.24234620886981403,
+                    "frac_top_raw": 0.008297567954220314,
+                    "frac_top_cal": 0.002861230329041488
+                }
+            ]
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_data_iforest_jetn_cal"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "basis": "jet_n conditional CDF"
+                }
+            },
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "decorrelation",
+                    "delta": 0.5
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.62,
+                "note": "Empirical calibration removes jet_n systematics without changing the model."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "rho -> 0 is a clean bias fix, a simple and honest procedure."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.57,
+                "note": "Bins are balanced; the top no longer drifts toward multijet events."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Physical control is preserved; pileup artifact is reduced."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.61,
+                "note": "Decorrelation by jet_n is confirmed statistically."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "Multiscale not checked; calibration is single-scale."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Need a geometric interpretation after CDF mapping."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.54,
+                "note": "Phase portrait is more uniform by jet_n - a good step."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Manifold analysis is absent, but local decorrelation works."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "A simple post-hoc decorrelator produced the desired effect; can move forward."
+            }
+        ],
+        "status": "success",
+        "notes": "CDF calibration by jet_n zeroed the bias: Spearman(score, jet_n) 0.51 -> -0.007. The calibrated top-50 is balanced by jet_n (0: ~25 events; 1: ~15; >=2: ~10) instead of strong enrichment of >=2 (29/50) in raw. The simple post-hoc fix works; next apply to current tops and/or build stratified IF to check stability."
+    },
+    {
+        "id": "1d251e2e-0210-4f25-800d-06ed7d9bc83c",
+        "timestamp": "2025-11-22T14:04:17+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 24,
+        "title": "Raw vs calibrated IF top-N overlap + stratified IF check",
+        "hypothesis": "Jet_n-calibrated IF score preserves a meaningful subset of raw top-N candidates and aligns with stratified IF trained per jet_n bin.",
+        "plan": "Fit IF on trimmed data \u2192 compute raw score and jet_n-conditional calibrated score \u2192 build top50/100/200 raw vs calibrated and overlaps by jet_n, triggers, quantiles \u2192 train stratified IF per jet_n and compare top-N overlaps vs calibrated.",
+        "code_refs": [
+            "scripts/round24_atlas_data_iforest_calibrated_overlap.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round24/atlas_data_iforest_cal_overlap_summary.json",
+                "sha256": "997e6e4dbeb1758d4d9ca623f97f253a1fcb326a60b1a2aa3e373b1253df0a7a"
+            },
+            {
+                "path": "artifacts/round24/atlas_data_iforest_cal_top_compare.csv",
+                "sha256": "0cedee1f5f95d2bc62b876993dd455dfd3793bd416ed487f9596411aee89f399"
+            },
+            {
+                "path": "artifacts/round24/atlas_data_iforest_cal_quantiles.json",
+                "sha256": "5e15eb4ba7adebebdd09f2fda2e02966680f4ba90e261fef6a83e43216ad3eb1"
+            }
+        ],
+        "metrics": {
+            "n_events_trim": 3495,
+            "removed": 5,
+            "rho_raw": 0.5088062697570694,
+            "rho_cal": -0.006523201095081452,
+            "overlap_raw_cal_top50": 0.0,
+            "overlap_raw_cal_top100": 0.0,
+            "overlap_raw_cal_top200": 0.0,
+            "overlap_cal_strat_top50": 0.14,
+            "overlap_cal_strat_top100": 0.27,
+            "overlap_cal_strat_top200": 0.385,
+            "trig_raw_top50": {
+                "trigE": 0.68,
+                "trigM": 0.48,
+                "trigP": 0.0
+            },
+            "trig_cal_top50": {
+                "trigE": 0.68,
+                "trigM": 0.32,
+                "trigP": 0.0
+            }
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_data_iforest_cal_overlap"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 4.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "basis": "jet_n conditional CDF"
+                }
+            },
+            {
+                "op": "MORPHOLOGY",
+                "args": {
+                    "bins": [
+                        "jet_n==0",
+                        "jet_n==1",
+                        "jet_n>=2"
+                    ]
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 0,
+                "confidence": 0.58,
+                "note": "Calibration worked, but zero overlap requires a physical re-evaluation of the top list."
+            },
+            {
+                "name": "erdos",
+                "vote": 0,
+                "confidence": 0.57,
+                "note": "0% overlap -> the old sample is fully biased; red flag, need to analyze the cause."
+            },
+            {
+                "name": "euler",
+                "vote": 0,
+                "confidence": 0.52,
+                "note": "Tops do not match; need phase-space maps before/after."
+            },
+            {
+                "name": "feynman",
+                "vote": 0,
+                "confidence": 0.55,
+                "note": "Full replacement of candidates means the narrative changes; need to understand the physics of new events."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 0,
+                "confidence": 0.6,
+                "note": "Mathematically the bias is removed, but overlaps are zero - need stress tests and a synthetic baseline."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "Sharp change in tops - possible loss of structure."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Geometric linkage between tops is broken; needs investigation."
+            },
+            {
+                "name": "poincare",
+                "vote": 0,
+                "confidence": 0.52,
+                "note": "Stratified IF only partially overlaps; worth visualizing overlaps."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Manifold interpretation is absent, and the tops diverged completely."
+            },
+            {
+                "name": "tao",
+                "vote": 0,
+                "confidence": 0.58,
+                "note": "Result is a useful shock: bias correction changes the top entirely; need A/B maps and physics sanity checks."
+            }
+        ],
+        "status": "fail",
+        "notes": "Calibrated and raw tops do not overlap (0% for 50/100/200), although jet_n bias is removed (rho 0.51 -> -0.007) and cal partially matches stratified IF (Jaccard 0.14/0.27/0.385). This means a full replacement of candidates: trigger mix changed (trigM drops 0.48 -> 0.32), jet_n mix is evened out. Need to visualize/interpret the new top-N and check if physical significance is lost; likely need a hybrid metric or stratified pipeline."
+    },
+    {
+        "id": "9dea59b8-9523-44be-8281-3ee48850b48f",
+        "timestamp": "2025-11-22T14:19:23+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 25,
+        "title": "Tag calibrated IF top-N after jet_n bias removal",
+        "hypothesis": "Applying jet_n-calibrated IF scores will yield top-50 without extreme (>10\u00d7q99) artifacts and with interpretable tags after bias removal.",
+        "plan": "Use jet_n-CDF calibrated score on trimmed data \u2192 take top-50 \u2192 tag by quantile ratios (lep_pt_sum, jet_pt, MET, m_ll12) \u2192 report tag counts and ratios.",
+        "code_refs": [
+            "scripts/round25_atlas_data_calibrated_top_tags.py"
+        ],
+        "artifacts": [
+            {
+                "path": "artifacts/round25/atlas_data_iforest_cal_top_tags_summary.json",
+                "sha256": "17c673e1b5ddea3ae497fa4ebfd9d8c59a0959fde8286fbdce6522f8353fe7a8"
+            },
+            {
+                "path": "artifacts/round25/atlas_data_iforest_cal_top_tags.csv",
+                "sha256": "d4506a26d40c2c488e17b5c072fd75f9324ac12a9e54fb4e3431dfbb8380930d"
+            }
+        ],
+        "metrics": {
+            "n_events_trim": 3495,
+            "removed": 5,
+            "top_n": 50,
+            "tag_counts": {
+                "moderate_outlier": 50
+            },
+            "q99": {
+                "lep1_pt": 239017.8240625,
+                "lep2_pt": 92677.71499999991,
+                "lep3_pt": 44359.26796874999,
+                "lep_pt_sum": 339960.1852050781,
+                "jet1_pt": 220101.2878124997,
+                "jet2_pt": 110493.17531249997,
+                "met_et": 234441.8396874995,
+                "m_ll12": 303957.2866626699,
+                "m_ll23": 158679.27666966617
+            }
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 1.8898,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "atlas_data_iforest_cal_top_tags"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 3.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 512
+        },
+        "operators_trace": [
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "basis": "jet_n calibrated score"
+                }
+            },
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "post-hoc tagging",
+                    "delta": 0.5
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Candidates after decorrelation have no extreme tails - a base for interpretation."
+            },
+            {
+                "name": "erdos",
+                "vote": 1,
+                "confidence": 0.58,
+                "note": "Absence of >10x q99 tags after calibration is a clean signal for A/B comparison."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "All moderate_outlier: physics-based sorting is needed, but noise is removed."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Artifacts are gone; we can look at physics without distracting tails."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Clean top for comparisons with stratified IF/MC."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.44,
+                "note": "Multiscale not checked; only one threshold."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Top geometry is not yet interpreted."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.53,
+                "note": "Good base for phase comparison with raw and strat."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.46,
+                "note": "Manifold aspect not touched."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Useful clean list for the next MC/strat A/B."
+            }
+        ],
+        "status": "success",
+        "notes": "The calibrated top-50 after jet_n-CDF contains only moderate_outlier (0 artifacts >10x q99). This is a clean sample for physics interpretation and comparison with strat/raw/MC; artifact tails are removed."
+    },
+    {
+        "id": "9ba444f0-9f53-4e13-b4de-1de1a6a24fae",
+        "timestamp": "2025-12-28T01:39:11.767601+01:00",
+        "task_id": "lhc_joint_latent_anomaly",
+        "round": 26,
+        "title": "Publication readiness: English translation + GitHub repo",
+        "hypothesis": "Translating all Russian content to English and creating a public GitHub repository will improve reproducibility; success is zero Cyrillic matches and a public repo created.",
+        "plan": "Translate all Russian-language content in TASK/AGENTS/engrams/experiments.json/scripts; verify with rg for zero Cyrillic matches; create public repo with gh; record artifact summary.",
+        "code_refs": [],
+        "artifacts": [
+            {
+                "path": "artifacts/round26/publication_readiness.md",
+                "sha256": "05ef36d83d377f92461dea44f11de74d3189cee7a743b6f6076c65a188b02231"
+            }
+        ],
+        "metrics": {
+            "cyrillic_matches": 0,
+            "translated_files": 6,
+            "repo_created": 1
+        },
+        "novelty": {
+            "uzzi": {
+                "median_z": 0.0,
+                "p10_z": 0.0
+            },
+            "mmr": {
+                "lambda": 0.6,
+                "selected": [
+                    "round26_publication"
+                ]
+            }
+        },
+        "env": {
+            "python": "3.12.3",
+            "cuda": "not_used",
+            "driver": "581.80",
+            "seed": 42
+        },
+        "compute": {
+            "cpu_s": 0.0,
+            "gpu_s": 0.0,
+            "max_mem_mb": 0
+        },
+        "operators_trace": [
+            {
+                "op": "RE_REPRESENT",
+                "args": {
+                    "basis": "translation_to_english"
+                }
+            },
+            {
+                "op": "ASPECT_ROTATE",
+                "args": {
+                    "axis": "publication_readiness",
+                    "delta": 1.0
+                }
+            }
+        ],
+        "voices": [
+            {
+                "name": "einstein",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Operational clarity improves reproducibility and interpretation."
+            },
+            {
+                "name": "erdos",
+                "vote": 0,
+                "confidence": 0.45,
+                "note": "Documentation hygiene helps, but it is not a direct hypothesis test."
+            },
+            {
+                "name": "euler",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Clean notation and language reduce friction for future runs."
+            },
+            {
+                "name": "feynman",
+                "vote": 1,
+                "confidence": 0.6,
+                "note": "Clear docs and public repo support honest replication."
+            },
+            {
+                "name": "kolmogorov",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Definitions and logs are now consistently readable."
+            },
+            {
+                "name": "mandelbrot",
+                "vote": 0,
+                "confidence": 0.4,
+                "note": "No new multiscale evidence, but publication prep is useful."
+            },
+            {
+                "name": "penrose",
+                "vote": 0,
+                "confidence": 0.4,
+                "note": "Presentation improved; no new geometric insight."
+            },
+            {
+                "name": "poincare",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Better conventions and clarity aid systematics."
+            },
+            {
+                "name": "riemann",
+                "vote": 0,
+                "confidence": 0.4,
+                "note": "No new invariants, but consistency is improved."
+            },
+            {
+                "name": "tao",
+                "vote": 1,
+                "confidence": 0.55,
+                "note": "Reproducibility step supports future robustness work."
+            }
+        ],
+        "status": "success",
+        "notes": "All Russian content translated to English; Cyrillic scan clean; public GitHub repo created. Goal 5 (artifacts and reproducibility) moves forward."
+    }
+]

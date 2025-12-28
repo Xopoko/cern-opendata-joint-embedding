@@ -1,0 +1,14 @@
+[
+  {
+    "feature": "|ht - gen_ht|",
+    "weight": 1.0
+  },
+  {
+    "feature": "|met - gen_met|",
+    "weight": 1.0
+  },
+  {
+    "feature": "|jet1_pt - gen_jet1_pt| / gen_jet1_pt",
+    "weight": 1.0
+  }
+]

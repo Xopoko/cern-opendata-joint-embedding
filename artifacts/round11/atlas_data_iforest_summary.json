@@ -1,0 +1,7 @@
+{
+  "url": "root://eospublic.cern.ch//eos/opendata/atlas/OutreachDatasets/2020-08-19/3lep/Data/data_A.3lep.root",
+  "n_events": 3500,
+  "score_p99": 0.6418663546738337,
+  "score_max": 0.7594480787713426,
+  "contamination": 0.05
+}

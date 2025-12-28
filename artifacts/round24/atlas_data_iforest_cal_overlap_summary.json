@@ -1,0 +1,39 @@
+{
+  "url": "root://eospublic.cern.ch//eos/opendata/atlas/OutreachDatasets/2020-08-19/3lep/Data/data_A.3lep.root",
+  "n_events_trim": 3495,
+  "removed": 5,
+  "rho_raw": 0.5088062697570694,
+  "rho_cal": -0.006523201095081452,
+  "overlaps": {
+    "raw_vs_cal_top50": 0.0,
+    "cal_vs_strat_top50": 0.14,
+    "raw_vs_strat_top50": 0.0,
+    "raw_vs_cal_jet_n==0_top50": 0.0,
+    "raw_vs_cal_jet_n==1_top50": 0.0,
+    "raw_vs_cal_jet_n>=2_top50": 0.0,
+    "raw_vs_cal_top100": 0.0,
+    "cal_vs_strat_top100": 0.27,
+    "raw_vs_strat_top100": 0.0,
+    "raw_vs_cal_jet_n==0_top100": 0.0,
+    "raw_vs_cal_jet_n==1_top100": 0.0,
+    "raw_vs_cal_jet_n>=2_top100": 0.0,
+    "raw_vs_cal_top200": 0.0,
+    "cal_vs_strat_top200": 0.385,
+    "raw_vs_strat_top200": 0.0,
+    "raw_vs_cal_jet_n==0_top200": 0.0,
+    "raw_vs_cal_jet_n==1_top200": 0.0,
+    "raw_vs_cal_jet_n>=2_top200": 0.0
+  },
+  "trig_raw_top50": {
+    "trigE": 0.68,
+    "trigM": 0.48,
+    "trigP": 0.0
+  },
+  "trig_cal_top50": {
+    "trigE": 0.68,
+    "trigM": 0.32,
+    "trigP": 0.0
+  },
+  "quantiles_path": "artifacts/round24/atlas_data_iforest_cal_quantiles.json",
+  "compare_path": "artifacts/round24/atlas_data_iforest_cal_top_compare.csv"
+}

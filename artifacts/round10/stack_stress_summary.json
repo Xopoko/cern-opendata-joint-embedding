@@ -1,0 +1,32 @@
+{
+  "val_auc": 1.0,
+  "top_n": 50,
+  "top10": {
+    "shuffle_n_btag": {
+      "overlap": 3,
+      "jaccard": 0.17647058823529413
+    },
+    "shuffle_n_btag_met": {
+      "overlap": 0,
+      "jaccard": 0.0
+    },
+    "shuffle_top4": {
+      "overlap": 0,
+      "jaccard": 0.0
+    }
+  },
+  "top50": {
+    "shuffle_n_btag": {
+      "overlap": 11,
+      "jaccard": 0.12359550561797752
+    },
+    "shuffle_n_btag_met": {
+      "overlap": 0,
+      "jaccard": 0.0
+    },
+    "shuffle_top4": {
+      "overlap": 0,
+      "jaccard": 0.0
+    }
+  }
+}

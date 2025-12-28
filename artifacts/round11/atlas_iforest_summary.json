@@ -1,0 +1,7 @@
+{
+  "url": "root://eospublic.cern.ch//eos/opendata/atlas/OutreachDatasets/2020-08-19/2lep/MC/mc_303334.RS_G_ZZ_llll_c10_m2000.2lep.root",
+  "n_events": 2908,
+  "score_p99": 0.616066617834326,
+  "score_max": 0.6759275887106057,
+  "contamination": 0.05
+}

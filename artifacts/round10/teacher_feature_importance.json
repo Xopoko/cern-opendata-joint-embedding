@@ -1,0 +1,158 @@
+[
+  {
+    "feature": "n_btag",
+    "coef": 7.7545223318755605
+  },
+  {
+    "feature": "met",
+    "coef": -0.08565597501617063
+  },
+  {
+    "feature": "gen_jet1_pt",
+    "coef": 0.030646794205767974
+  },
+  {
+    "feature": "jet1_pt",
+    "coef": 0.028968378758864426
+  },
+  {
+    "feature": "d_ht",
+    "coef": -0.021430074656632
+  },
+  {
+    "feature": "ht",
+    "coef": -0.016297594695939655
+  },
+  {
+    "feature": "gen_ht",
+    "coef": -0.01583867567487121
+  },
+  {
+    "feature": "d_jet1_pt",
+    "coef": -0.015192415176505752
+  },
+  {
+    "feature": "jet1_m",
+    "coef": -0.01442954180149223
+  },
+  {
+    "feature": "gen_jet1_m",
+    "coef": -0.014204846790451506
+  },
+  {
+    "feature": "d_met",
+    "coef": -0.0135017889957737
+  },
+  {
+    "feature": "gen_jet1_eta",
+    "coef": -0.012726038101375396
+  },
+  {
+    "feature": "jet1_eta",
+    "coef": -0.012726038101375396
+  },
+  {
+    "feature": "d_jet1_m",
+    "coef": -0.010610779129458826
+  },
+  {
+    "feature": "run_number",
+    "coef": -0.009728617260271221
+  },
+  {
+    "feature": "met_phi",
+    "coef": 0.008600138013036853
+  },
+  {
+    "feature": "gen_met_phi",
+    "coef": 0.008600138013036853
+  },
+  {
+    "feature": "jet1_phi",
+    "coef": 0.008297568821946977
+  },
+  {
+    "feature": "gen_jet1_phi",
+    "coef": 0.008297568821946977
+  },
+  {
+    "feature": "r_ht",
+    "coef": 0.008125475920378414
+  },
+  {
+    "feature": "jet2_m",
+    "coef": -0.007194339083819669
+  },
+  {
+    "feature": "pileup",
+    "coef": -0.005611629417165333
+  },
+  {
+    "feature": "gen_met",
+    "coef": -0.0034833502555038955
+  },
+  {
+    "feature": "jet2_phi",
+    "coef": -0.002151452835301451
+  },
+  {
+    "feature": "jet2_pt",
+    "coef": -0.0017816794223329113
+  },
+  {
+    "feature": "r_met",
+    "coef": 0.0015118896771423157
+  },
+  {
+    "feature": "r_jet1_pt",
+    "coef": -0.0007716441213078233
+  },
+  {
+    "feature": "jet2_eta",
+    "coef": 0.0001680360646555499
+  },
+  {
+    "feature": "d_met_phi",
+    "coef": 0.0
+  },
+  {
+    "feature": "d_n_lep",
+    "coef": 0.0
+  },
+  {
+    "feature": "beam_energy",
+    "coef": 0.0
+  },
+  {
+    "feature": "d_jet1_eta",
+    "coef": 0.0
+  },
+  {
+    "feature": "gen_n_lep",
+    "coef": 0.0
+  },
+  {
+    "feature": "n_lep",
+    "coef": 0.0
+  },
+  {
+    "feature": "trigger_singlemu",
+    "coef": 0.0
+  },
+  {
+    "feature": "trigger_met",
+    "coef": 0.0
+  },
+  {
+    "feature": "trigger_ht",
+    "coef": 0.0
+  },
+  {
+    "feature": "d_jet1_phi",
+    "coef": 0.0
+  },
+  {
+    "feature": "n_jets",
+    "coef": 0.0
+  }
+]

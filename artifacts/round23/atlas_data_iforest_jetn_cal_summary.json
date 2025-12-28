@@ -1,0 +1,29 @@
+{
+  "url": "root://eospublic.cern.ch//eos/opendata/atlas/OutreachDatasets/2020-08-19/3lep/Data/data_A.3lep.root",
+  "n_events_trim": 3495,
+  "removed": 5,
+  "top_n": 50,
+  "spearman_score_jet_n_raw": 0.5088062697570694,
+  "spearman_score_jet_n_cal": -0.006523201095081452,
+  "bin_shares": [
+    {
+      "bin": "jet_n==0",
+      "frac_top_raw": 0.004005722460658083,
+      "frac_all": 0.467238912732475,
+      "frac_top_cal": 0.00715307582260372
+    },
+    {
+      "bin": "jet_n==1",
+      "frac_top_raw": 0.0020028612303290413,
+      "frac_all": 0.290414878397711,
+      "frac_top_cal": 0.004291845493562232
+    },
+    {
+      "bin": "jet_n>=2",
+      "frac_top_raw": 0.008297567954220314,
+      "frac_all": 0.24234620886981403,
+      "frac_top_cal": 0.002861230329041488
+    }
+  ],
+  "bins_path": "artifacts/round23/atlas_data_iforest_jetn_cal_bins.csv"
+}

@@ -1,0 +1,70 @@
+{
+  "top_n": 50,
+  "n_events": 20000,
+  "run_bin_enrichment_max": [
+    {
+      "factor": "run_bin",
+      "level": 5.0,
+      "top_count": 6,
+      "all_count": 1000,
+      "top_share": 0.12,
+      "all_share": 0.05,
+      "enrichment": 2.4
+    },
+    {
+      "factor": "run_bin",
+      "level": 19.0,
+      "top_count": 5,
+      "all_count": 1000,
+      "top_share": 0.1,
+      "all_share": 0.05,
+      "enrichment": 2.0
+    },
+    {
+      "factor": "run_bin",
+      "level": 18.0,
+      "top_count": 4,
+      "all_count": 1000,
+      "top_share": 0.08,
+      "all_share": 0.05,
+      "enrichment": 1.5999999999999999
+    }
+  ],
+  "trigger_enrichment_max": [
+    {
+      "factor": "trigger_ht",
+      "level": 0.0,
+      "top_count": 50,
+      "all_count": 20000,
+      "top_share": 1.0,
+      "all_share": 1.0,
+      "enrichment": 1.0
+    },
+    {
+      "factor": "trigger_met",
+      "level": 0.0,
+      "top_count": 50,
+      "all_count": 20000,
+      "top_share": 1.0,
+      "all_share": 1.0,
+      "enrichment": 1.0
+    },
+    {
+      "factor": "trigger_singlemu",
+      "level": 0.0,
+      "top_count": 50,
+      "all_count": 20000,
+      "top_share": 1.0,
+      "all_share": 1.0,
+      "enrichment": 1.0
+    }
+  ],
+  "pileup": {
+    "top_mean": 22.303878792357445,
+    "all_mean": 22.001078818976687,
+    "effect_size_d": 0.038161763474082004,
+    "top_median": 23.876114878926828,
+    "all_median": 21.934375185535757
+  },
+  "n_bins": 20
+}
